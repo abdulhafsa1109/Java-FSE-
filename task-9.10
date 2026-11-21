@@ -1,0 +1,167 @@
+IMPLEMENTING EXCEPTION HANDLING IN SPRING BOOT REST API
+
+QUESTION:
+
+Scenario:
+In the Library Management System, handle errors when a requested book is not found. Display a proper error message instead of showing a default server error.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookRepository interface.
+5. Create a REST Controller.
+6. Implement global exception handling.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+3. Create BookNotFoundException.java
+
+package com.library;
+
+public class BookNotFoundException extends RuntimeException {
+
+    public BookNotFoundException(String message) {
+        super(message);
+    }
+}
+
+
+4. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping("/{id}")
+    public Book getBook(@PathVariable Long id) {
+
+        return repository.findById(id)
+                .orElseThrow(() ->
+                    new BookNotFoundException("Book not found with ID: " + id));
+    }
+}
+
+
+5. Create GlobalExceptionHandler.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BookNotFoundException.class)
+    public ResponseEntity<String> handleBookNotFound(
+            BookNotFoundException ex) {
+
+        return new ResponseEntity<>(
+                ex.getMessage(),
+                HttpStatus.NOT_FOUND
+        );
+    }
+}
+
+
+6. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+7. Run the application
+
+mvn spring-boot:run
+
+
+8. Test the endpoint
+
+GET http://localhost:8080/books/10
+
+EXPECTED OUTPUT:
+
+Status: 404 Not Found
+
+Book not found with ID: 10
+
+
+RESULT:
+
+Successfully implemented global exception handling in Spring Boot REST API.
+
+IMPORTANT CONCEPTS:
+
+1. RuntimeException is used to create a custom exception.
+2. @RestControllerAdvice handles exceptions globally.
+3. @ExceptionHandler handles a specific exception.
+4. ResponseEntity is used to return the response with an HTTP status code.
+5. HTTP 404 means the requested resource was not found.
