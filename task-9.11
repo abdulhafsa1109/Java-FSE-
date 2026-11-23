@@ -1,0 +1,188 @@
+
+EXERCISE 14: IMPLEMENTING CRUD OPERATIONS USING SPRING BOOT REST API
+
+QUESTION:
+
+Scenario:
+Develop a Library Management System that allows users to add, view, update and delete book details using REST API.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookRepository interface.
+5. Create a REST Controller to perform CRUD operations.
+6. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    // Add a new book
+    @PostMapping
+    public Book addBook(@RequestBody Book book) {
+        return repository.save(book);
+    }
+
+    // Get all books
+    @GetMapping
+    public List<Book> getAllBooks() {
+        return repository.findAll();
+    }
+
+    // Get book by ID
+    @GetMapping("/{id}")
+    public Book getBookById(@PathVariable Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    // Update book
+    @PutMapping("/{id}")
+    public Book updateBook(@PathVariable Long id,
+                           @RequestBody Book book) {
+
+        Book existingBook = repository.findById(id).orElse(null);
+
+        if (existingBook != null) {
+            existingBook.setTitle(book.getTitle());
+            existingBook.setAuthor(book.getAuthor());
+
+            return repository.save(existingBook);
+        }
+
+        return null;
+    }
+
+    // Delete book
+    @DeleteMapping("/{id}")
+    public String deleteBook(@PathVariable Long id) {
+
+        repository.deleteById(id);
+
+        return "Book deleted successfully";
+    }
+}
+
+
+4. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Test the REST API
+
+Add Book:
+POST http://localhost:8080/books
+
+Request Body:
+{
+    "title": "Java Programming",
+    "author": "James"
+}
+
+Get All Books:
+GET http://localhost:8080/books
+
+Get Book by ID:
+GET http://localhost:8080/books/1
+
+Update Book:
+PUT http://localhost:8080/books/1
+
+Request Body:
+{
+    "title": "Advanced Java",
+    "author": "James"
+}
+
+Delete Book:
+DELETE http://localhost:8080/books/1
+
+
+RESULT:
+
+Successfully implemented CRUD operations using Spring Boot REST API and Spring Data JPA.
+
+IMPORTANT CONCEPTS:
+
+1. @PostMapping - Creates a new book.
+2. @GetMapping - Retrieves book details.
+3. @PutMapping - Updates book details.
+4. @DeleteMapping - Deletes a book.
+5. JpaRepository provides built-in database operations.
