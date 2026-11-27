@@ -1,0 +1,191 @@
+
+EXERCISE 16: IMPLEMENTING MANY-TO-ONE MAPPING USING SPRING DATA JPA
+
+QUESTION:
+
+Scenario:
+In the Library Management System, multiple books can belong to one author. Implement a Many-to-One relationship between Book and Author entities using Spring Data JPA.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create Author and Book entities.
+4. Establish a Many-to-One relationship.
+5. Create repositories.
+6. Create a REST Controller to save and retrieve books.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Author.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Author {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    public Author() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+}
+
+
+2. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "author_id")
+    private Author author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public Author getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(Author author) {
+        this.author = author;
+    }
+}
+
+
+3. Create AuthorRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AuthorRepository extends JpaRepository<Author, Long> {
+}
+
+
+4. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+5. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    // Add a book
+    @PostMapping
+    public Book addBook(@RequestBody Book book) {
+        return repository.save(book);
+    }
+
+    // Get all books
+    @GetMapping
+    public List<Book> getBooks() {
+        return repository.findAll();
+    }
+}
+
+
+6. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+7. Run the application
+
+mvn spring-boot:run
+
+
+8. Test the REST API
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "title": "Java Programming",
+    "author": {
+        "name": "James"
+    }
+}
+
+GET http://localhost:8080/books
+
+EXPECTED OUTPUT:
+
+The response contains book details along with the associated author information.
+
+RESULT:
+
+Successfully implemented a Many-to-One relationship between Book and Author entities using Spring Data JPA.
+
+IMPORTANT CONCEPTS:
+
+1. @ManyToOne defines a many-to-one relationship.
+2. @JoinColumn specifies the foreign key column.
+3. CascadeType.PERSIST saves a new author when a book is saved.
+4. Multiple books can reference the same author.
+5. JpaRepository provides built-in database operations.
