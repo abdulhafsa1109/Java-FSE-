@@ -1,0 +1,210 @@
+
+EXERCISE 17: IMPLEMENTING MANY-TO-MANY MAPPING USING SPRING DATA JPA
+
+QUESTION:
+
+Scenario:
+In the Library Management System, one student can borrow multiple books, and one book can be borrowed by multiple students. Implement a Many-to-Many relationship between Student and Book entities using Spring Data JPA.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create Student and Book entities.
+4. Establish a Many-to-Many relationship.
+5. Create repositories.
+6. Create a REST Controller to save and retrieve students with their books.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Student.java
+
+package com.library;
+
+import jakarta.persistence.*;
+import java.util.List;
+import java.util.ArrayList;
+
+@Entity
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(
+        name = "student_books",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "book_id")
+    )
+    private List<Book> books = new ArrayList<>();
+
+    public Student() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<Book> getBooks() {
+        return books;
+    }
+
+    public void setBooks(List<Book> books) {
+        this.books = books;
+    }
+}
+
+
+2. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+}
+
+
+3. Create StudentRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface StudentRepository
+        extends JpaRepository<Student, Long> {
+}
+
+
+4. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository
+        extends JpaRepository<Book, Long> {
+}
+
+
+5. Create StudentController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/students")
+public class StudentController {
+
+    private final StudentRepository repository;
+
+    public StudentController(StudentRepository repository) {
+        this.repository = repository;
+    }
+
+    // Add student with books
+    @PostMapping
+    public Student addStudent(@RequestBody Student student) {
+        return repository.save(student);
+    }
+
+    // Get all students
+    @GetMapping
+    public List<Student> getStudents() {
+        return repository.findAll();
+    }
+
+    // Get student by ID
+    @GetMapping("/{id}")
+    public Student getStudent(@PathVariable Long id) {
+        return repository.findById(id).orElse(null);
+    }
+}
+
+
+6. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+7. Run the application
+
+mvn spring-boot:run
+
+
+8. Test the REST API
+
+POST http://localhost:8080/students
+
+Request Body:
+
+{
+    "name": "Rahul",
+    "books": [
+        {
+            "title": "Java Programming"
+        },
+        {
+            "title": "Spring Boot Basics"
+        }
+    ]
+}
+
+GET http://localhost:8080/students
+
+EXPECTED OUTPUT:
+
+The response contains student details along with the list of books associated with the student.
+
+RESULT:
+
+Successfully implemented a Many-to-Many relationship between Student and Book entities using Spring Data JPA.
+
+IMPORTANT CONCEPTS:
+
+1. @ManyToMany defines a many-to-many relationship.
+2. @JoinTable creates an intermediate table.
+3. joinColumns specifies the current entity's foreign key.
+4. inverseJoinColumns specifies the related entity's foreign key.
+5. CascadeType.PERSIST saves new books when a student is saved.
