@@ -1,0 +1,192 @@
+QUESTION:
+Scenario:
+In the Library Management System, separate business logic from the controller by creating a Service Layer. Implement dependency injection to connect the Controller, Service and Repository layers.
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookRepository interface.
+5. Create a BookService class.
+6. Create a BookController class.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+3. Create BookService.java
+
+package com.library;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class BookService {
+
+    private final BookRepository repository;
+
+    public BookService(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    public Book addBook(Book book) {
+        return repository.save(book);
+    }
+
+    public List<Book> getAllBooks() {
+        return repository.findAll();
+    }
+
+    public Book getBookById(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public void deleteBook(Long id) {
+        repository.deleteById(id);
+    }
+}
+
+
+4. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public Book addBook(@RequestBody Book book) {
+        return service.addBook(book);
+    }
+
+    @GetMapping
+    public List<Book> getAllBooks() {
+        return service.getAllBooks();
+    }
+
+    @GetMapping("/{id}")
+    public Book getBook(@PathVariable Long id) {
+        return service.getBookById(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public String deleteBook(@PathVariable Long id) {
+        service.deleteBook(id);
+        return "Book deleted successfully";
+    }
+}
+
+
+5. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+6. Run the application
+
+mvn spring-boot:run
+
+
+7. Test the REST API
+
+Add Book:
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "title": "Java Programming",
+    "author": "James"
+}
+
+Get All Books:
+
+GET http://localhost:8080/books
+
+Get Book by ID:
+
+GET http://localhost:8080/books/1
+
+Delete Book:
+
+DELETE http://localhost:8080/books/1
+
+
+RESULT:
+
+Successfully implemented a Service Layer using Spring Boot and Dependency Injection.
+
+IMPORTANT CONCEPTS:
+
+1. @Service marks a class as a service component.
+2. @Repository is used for database operations.
+3. @RestController handles HTTP requests.
+4. Constructor injection is used to inject dependencies.
+5. Service Layer contains business logic.
+6. Repository Layer communicates with the database.
