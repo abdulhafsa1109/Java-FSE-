@@ -1,0 +1,212 @@
+
+EXERCISE 21: IMPLEMENTING SPRING BOOT REST API WITH DTO (DATA TRANSFER OBJECT)
+
+QUESTION:
+
+Scenario:
+In the Library Management System, avoid exposing entity objects directly to clients. Implement a DTO (Data Transfer Object) to transfer only the required book details through REST APIs.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookDTO class.
+5. Create a BookRepository interface.
+6. Create a BookService class.
+7. Create a REST Controller.
+8. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookDTO.java
+
+package com.library;
+
+public class BookDTO {
+
+    private String title;
+    private String author;
+
+    public BookDTO() {
+    }
+
+    public BookDTO(String title, String author) {
+        this.title = title;
+        this.author = author;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+}
+
+
+3. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+4. Create BookService.java
+
+package com.library;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookService {
+
+    private final BookRepository repository;
+
+    public BookService(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    public BookDTO getBook(Long id) {
+
+        Book book = repository.findById(id).orElse(null);
+
+        if (book == null) {
+            return null;
+        }
+
+        return new BookDTO(
+            book.getTitle(),
+            book.getAuthor()
+        );
+    }
+
+    public Book addBook(Book book) {
+        return repository.save(book);
+    }
+}
+
+
+5. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public Book addBook(@RequestBody Book book) {
+        return service.addBook(book);
+    }
+
+    @GetMapping("/{id}")
+    public BookDTO getBook(@PathVariable Long id) {
+        return service.getBook(id);
+    }
+}
+
+
+6. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+7. Run the application
+
+mvn spring-boot:run
+
+
+8. Test the REST API
+
+Add Book:
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "title": "Java Programming",
+    "author": "James"
+}
+
+Get Book:
+
+GET http://localhost:8080/books/1
+
+EXPECTED OUTPUT:
+
+{
+    "title": "Java Programming",
+    "author": "James"
+}
+
+
+RESULT:
+
+Successfully implemented DTO (Data Transfer Object) using Spring Boot to transfer selected book details through REST APIs.
+
+IMPORTANT CONCEPTS:
+
+1. DTO stands for Data Transfer Object.
+2. DTO transfers selected data between client and server.
+3. Entity represents the database table.
+4. Service Layer contains business logic.
+5. DTO helps avoid exposing unnecessary entity fields.
