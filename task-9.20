@@ -1,0 +1,129 @@
+
+EXERCISE 23: IMPLEMENTING EMAIL SENDING USING SPRING BOOT
+
+QUESTION:
+
+Scenario:
+In the Library Management System, send an email notification to users when a new book is added. Implement email functionality using Spring Boot and JavaMailSender.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Spring Boot Starter Mail dependencies.
+3. Create an EmailService class.
+4. Configure email properties.
+5. Create a REST Controller to send emails.
+6. Run and test the application.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-mail</artifactId>
+</dependency>
+
+
+2. Create EmailService.java
+
+package com.library;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+
+@Service
+public class EmailService {
+
+    @Autowired
+    private JavaMailSender mailSender;
+
+    public String sendEmail(String to, String subject, String body) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(body);
+
+        mailSender.send(message);
+
+        return "Email sent successfully";
+    }
+}
+
+
+3. Create EmailController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/email")
+public class EmailController {
+
+    private final EmailService emailService;
+
+    public EmailController(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
+    @PostMapping("/send")
+    public String sendEmail(
+            @RequestParam String to,
+            @RequestParam String subject,
+            @RequestParam String body) {
+
+        return emailService.sendEmail(to, subject, body);
+    }
+}
+
+
+4. Configure application.properties
+
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=your_email@gmail.com
+spring.mail.password=your_app_password
+
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Test the REST API
+
+POST http://localhost:8080/email/send?to=user@gmail.com&subject=Library%20Notification&body=Your%20book%20has%20been%20added
+
+EXPECTED OUTPUT:
+
+Email sent successfully
+
+The recipient receives an email with the given subject and message.
+
+RESULT:
+
+Successfully implemented email sending functionality using Spring Boot and JavaMailSender.
+
+IMPORTANT CONCEPTS:
+
+1. JavaMailSender is used to send emails.
+2. SimpleMailMessage represents a simple text email.
+3. @Service defines the service layer.
+4. @PostMapping handles HTTP POST requests.
+5. SMTP is used to send emails through a mail server.
+
+NOTE:
+
+For Gmail, enable 2-Step Verification and generate an App Password. Use that password instead of your regular Gmail password. Never expose email credentials in source code; use environment variables in real applications.
