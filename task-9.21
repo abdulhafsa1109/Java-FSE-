@@ -1,0 +1,89 @@
+
+EXERCISE 24: IMPLEMENTING SPRING BOOT SCHEDULING TASKS
+
+QUESTION:
+
+Scenario:
+In the Library Management System, automatically display a reminder message every 10 seconds to remind users about returning borrowed books. Implement task scheduling using Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Enable scheduling in the main application class.
+4. Create a ScheduledTask class.
+5. Implement a scheduled method.
+6. Run and observe the output.
+
+ANSWER:
+
+1. Create LibraryManagementApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableScheduling
+public class LibraryManagementApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryManagementApplication.class, args);
+    }
+}
+
+
+2. Create ScheduledTask.java
+
+package com.library;
+
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+
+@Component
+public class ScheduledTask {
+
+    @Scheduled(fixedRate = 10000)
+    public void sendReminder() {
+
+        System.out.println(
+            "Reminder: Please return your borrowed books on time!");
+
+        System.out.println("Time: " + LocalDateTime.now());
+    }
+}
+
+
+3. Run the application
+
+mvn spring-boot:run
+
+
+4. EXPECTED OUTPUT:
+
+Reminder: Please return your borrowed books on time!
+Time: 2026-12-05T10:00:00
+
+Reminder: Please return your borrowed books on time!
+Time: 2026-12-05T10:00:10
+
+Reminder: Please return your borrowed books on time!
+Time: 2026-12-05T10:00:20
+
+The reminder message is displayed every 10 seconds.
+
+RESULT:
+
+Successfully implemented task scheduling using Spring Boot.
+
+IMPORTANT CONCEPTS:
+
+1. @EnableScheduling enables scheduling in the application.
+2. @Scheduled is used to execute methods automatically.
+3. fixedRate = 10000 executes the task every 10 seconds.
+4. @Component registers the class as a Spring-managed component.
+5. LocalDateTime displays the current date and time.
