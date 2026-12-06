@@ -1,0 +1,150 @@
+
+EXERCISE 25: IMPLEMENTING SPRING BOOT REST API WITH LOGGER
+
+QUESTION:
+
+Scenario:
+In the Library Management System, maintain application logs whenever a user adds or retrieves book details. Implement logging using SLF4J in Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a Book entity.
+4. Create a BookController class.
+5. Implement logging using Logger.
+6. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private Long id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(Long id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(BookController.class);
+
+    @PostMapping
+    public Book addBook(@RequestBody Book book) {
+
+        logger.info("Adding a new book: {}", book.getTitle());
+
+        return book;
+    }
+
+    @GetMapping("/{id}")
+    public String getBook(@PathVariable Long id) {
+
+        logger.info("Fetching book with ID: {}", id);
+
+        return "Book details requested for ID: " + id;
+    }
+}
+
+
+3. Create application.properties
+
+logging.level.root=INFO
+logging.level.com.library=DEBUG
+
+logging.file.name=library.log
+
+
+4. Run the application
+
+mvn spring-boot:run
+
+
+5. Test the REST API
+
+Add Book:
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+Get Book:
+
+GET http://localhost:8080/books/1
+
+
+EXPECTED OUTPUT:
+
+Book details requested for ID: 1
+
+Console Logs:
+
+INFO Adding a new book: Java Programming
+INFO Fetching book with ID: 1
+
+
+RESULT:
+
+Successfully implemented logging in Spring Boot using SLF4J.
+
+IMPORTANT CONCEPTS:
+
+1. Logger is used to record application events.
+2. LoggerFactory creates logger objects.
+3. logger.info() displays informational messages.
+4. logger.debug() displays debugging messages.
+5. logging.file.name specifies the log file location.
+6. SLF4J provides a common logging interface.
