@@ -1,0 +1,142 @@
+
+EXERCISE 26: IMPLEMENTING SPRING BOOT REST API WITH BASIC AUTHENTICATION
+
+QUESTION:
+
+Scenario:
+In the Library Management System, restrict access to book details by implementing basic authentication using Spring Security. Only authenticated users should be able to access the REST APIs.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Spring Security dependencies.
+3. Create a BookController class.
+4. Configure Spring Security.
+5. Run and test the application.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    @GetMapping
+    public String getBooks() {
+        return "Welcome to Library Management System!";
+    }
+
+    @GetMapping("/{id}")
+    public String getBook(@PathVariable int id) {
+        return "Book ID: " + id;
+    }
+}
+
+
+3. Create SecurityConfig.java
+
+package com.library;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories
+                .createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(
+            PasswordEncoder encoder) {
+
+        UserDetails user = User.withUsername("admin")
+                .password(encoder.encode("admin123"))
+                .roles("USER")
+                .build();
+
+        return new InMemoryUserDetailsManager(user);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
+
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .anyRequest().authenticated()
+            )
+            .httpBasic(Customizer.withDefaults());
+
+        return http.build();
+    }
+}
+
+
+4. Run the application
+
+mvn spring-boot:run
+
+
+5. Test the REST API
+
+GET http://localhost:8080/books
+
+Username: admin
+Password: admin123
+
+EXPECTED OUTPUT:
+
+Welcome to Library Management System!
+
+Without authentication:
+
+HTTP Status: 401 Unauthorized
+
+
+RESULT:
+
+Successfully implemented Basic Authentication using Spring Security in Spring Boot.
+
+IMPORTANT CONCEPTS:
+
+1. Spring Security provides authentication and authorization.
+2. Basic Authentication uses a username and password.
+3. @Configuration defines configuration classes.
+4. @Bean registers objects in the Spring container.
+5. SecurityFilterChain defines security rules.
+6. InMemoryUserDetailsManager stores user details in memory.
+
+NOTE:
+
+This is a basic demonstration. In real applications, use secure password management, HTTPS and appropriate authorization rules.
