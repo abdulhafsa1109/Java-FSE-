@@ -1,0 +1,291 @@
+
+EXERCISE 27: IMPLEMENTING JWT AUTHENTICATION USING SPRING BOOT
+
+QUESTION:
+
+Scenario:
+In the Library Management System, implement JWT (JSON Web Token) authentication to secure REST APIs. Users should log in with their username and password and receive a JWT token to access protected endpoints.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Spring Security dependencies.
+3. Create an AuthController.
+4. Generate a JWT token after successful login.
+5. Create a protected REST API.
+6. Run and test the application.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-api</artifactId>
+    <version>0.12.6</version>
+</dependency>
+
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-impl</artifactId>
+    <version>0.12.6</version>
+    <scope>runtime</scope>
+</dependency>
+
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-jackson</artifactId>
+    <version>0.12.6</version>
+    <scope>runtime</scope>
+</dependency>
+
+
+2. Create JwtService.java
+
+package com.library;
+
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.util.Date;
+
+@Service
+public class JwtService {
+
+    private final SecretKey key = Keys.hmacShaKeyFor(
+        "my-secret-key-123456789012345678901234"
+        .getBytes()
+    );
+
+    public String generateToken(String username) {
+
+        return Jwts.builder()
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(
+                    new Date(System.currentTimeMillis() + 3600000)
+                )
+                .signWith(key)
+                .compact();
+    }
+
+    public String extractUsername(String token) {
+
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+    }
+}
+
+
+3. Create AuthController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    @Autowired
+    private JwtService jwtService;
+
+    @PostMapping("/login")
+    public String login(
+            @RequestParam String username,
+            @RequestParam String password) {
+
+        if (username.equals("admin") &&
+            password.equals("admin123")) {
+
+            return jwtService.generateToken(username);
+        }
+
+        return "Invalid username or password";
+    }
+}
+
+
+4. Create JwtFilter.java
+
+package com.library;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
+@Component
+public class JwtFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+
+    public JwtFilter(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain)
+            throws ServletException, IOException {
+
+        String header = request.getHeader("Authorization");
+
+        if (header != null && header.startsWith("Bearer ")) {
+
+            try {
+                String token = header.substring(7);
+
+                String username =
+                        jwtService.extractUsername(token);
+
+                UsernamePasswordAuthenticationToken auth =
+                    new UsernamePasswordAuthenticationToken(
+                        username, null, java.util.Collections.emptyList()
+                    );
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(auth);
+
+            } catch (Exception e) {
+                SecurityContextHolder.clearContext();
+                response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid or expired token"
+                );
+                return;
+            }
+        }
+
+        filterChain.doFilter(request, response);
+    }
+}
+
+
+5. Create SecurityConfig.java
+
+package com.library;
+
+import org.springframework.context.annotation.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+public class SecurityConfig {
+
+    private final JwtFilter jwtFilter;
+
+    public SecurityConfig(JwtFilter jwtFilter) {
+        this.jwtFilter = jwtFilter;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
+
+        http
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
+            )
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/auth/login").permitAll()
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(
+                jwtFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
+
+        return http.build();
+    }
+}
+
+
+6. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    @GetMapping
+    public String getBooks() {
+        return "Welcome! You accessed the protected Book API.";
+    }
+}
+
+
+7. Run the application
+
+mvn spring-boot:run
+
+
+8. Test the REST API
+
+LOGIN:
+
+POST http://localhost:8080/auth/login?username=admin&password=admin123
+
+EXPECTED OUTPUT:
+
+A JWT token is generated and returned.
+
+ACCESS PROTECTED API:
+
+GET http://localhost:8080/books
+
+Add this header in Postman:
+
+Authorization: Bearer YOUR_JWT_TOKEN
+
+EXPECTED OUTPUT:
+
+Welcome! You accessed the protected Book API.
+
+Without a valid token:
+
+HTTP Status: 401 Unauthorized
+
+
+RESULT:
+
+Successfully implemented JWT authentication to secure REST APIs using Spring Boot.
+
+IMPORTANT CONCEPTS:
+
+1. JWT stands for JSON Web Token.
+2. JwtService generates and validates tokens.
+3. JwtFilter checks the token in incoming requests.
+4. Bearer Token is sent through the Authorization header.
+5. Stateless authentication does not require server-side sessions.
+6. JWT tokens have an expiration time.
