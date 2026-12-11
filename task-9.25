@@ -1,0 +1,166 @@
+
+EXERCISE 28: IMPLEMENTING REST API DOCUMENTATION USING SWAGGER (OPENAPI) IN SPRING BOOT
+
+QUESTION:
+
+Scenario:
+In the Library Management System, provide API documentation so that developers can easily understand and test the available REST endpoints. Implement Swagger UI using Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Springdoc OpenAPI dependencies.
+3. Create a BookController class.
+4. Configure API documentation.
+5. Run the application.
+6. Access Swagger UI and test the REST APIs.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    <version>2.8.9</version>
+</dependency>
+
+
+2. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    @PostMapping
+    public String addBook(@RequestBody Book book) {
+        books.add(book);
+        return "Book added successfully";
+    }
+
+    @GetMapping
+    public List<Book> getBooks() {
+        return books;
+    }
+
+    @GetMapping("/{id}")
+    public Book getBook(@PathVariable int id) {
+
+        for (Book book : books) {
+            if (book.getId() == id) {
+                return book;
+            }
+        }
+
+        return null;
+    }
+}
+
+
+4. Create application.properties
+
+spring.application.name=LibraryManagement
+
+springdoc.swagger-ui.path=/swagger-ui.html
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Open Swagger UI
+
+http://localhost:8080/swagger-ui/index.html
+
+The Swagger UI displays all available REST API endpoints.
+
+7. Test the APIs using Swagger UI
+
+POST /books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+GET /books
+
+GET /books/1
+
+
+EXPECTED OUTPUT:
+
+Swagger UI displays the Book API endpoints and allows users to execute API requests directly from the browser.
+
+RESULT:
+
+Successfully implemented REST API documentation using Swagger UI and Springdoc OpenAPI in Spring Boot.
+
+IMPORTANT CONCEPTS:
+
+1. Swagger is used for API documentation.
+2. OpenAPI describes REST API endpoints.
+3. Springdoc automatically generates API documentation.
+4. Swagger UI provides an interactive interface for testing APIs.
+5. @RestController defines REST API endpoints.
+6. @GetMapping and @PostMapping handle HTTP requests.
