@@ -1,0 +1,128 @@
+
+EXERCISE 30: IMPLEMENTING REST API WITH SPRING BOOT AND ACTUATOR
+
+QUESTION:
+
+Scenario:
+In the Library Management System, monitor the health and status of the application. Implement Spring Boot Actuator to check application health and display application information.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Spring Boot Actuator dependencies.
+3. Configure Actuator endpoints.
+4. Run the application.
+5. Access health and information endpoints.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+
+
+2. Create LibraryManagementApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class LibraryManagementApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryManagementApplication.class, args);
+    }
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    @GetMapping
+    public String getBooks() {
+        return "Library Management System is running!";
+    }
+}
+
+
+4. Configure application.properties
+
+spring.application.name=LibraryManagement
+
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=always
+
+info.app.name=Library Management System
+info.app.description=Spring Boot Library Application
+info.app.version=1.0
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Test the Actuator endpoints
+
+Check Application Health:
+
+GET http://localhost:8080/actuator/health
+
+Expected Output:
+
+{
+    "status": "UP"
+}
+
+Check Application Information:
+
+GET http://localhost:8080/actuator/info
+
+Expected Output:
+
+{
+    "app": {
+        "name": "Library Management System",
+        "description": "Spring Boot Library Application",
+        "version": "1.0"
+    }
+}
+
+
+7. Test Book API
+
+GET http://localhost:8080/books
+
+Expected Output:
+
+Library Management System is running!
+
+
+RESULT:
+
+Successfully implemented application monitoring using Spring Boot Actuator.
+
+IMPORTANT CONCEPTS:
+
+1. Spring Boot Actuator monitors application health.
+2. /actuator/health displays application health status.
+3. /actuator/info displays application information.
+4. management.endpoints.web.exposure.include exposes selected endpoints.
+5. UP indicates that the application is running properly.
