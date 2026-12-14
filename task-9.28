@@ -1,0 +1,188 @@
+
+EXERCISE 31: IMPLEMENTING REST API WITH SPRING BOOT AND RESPONSEENTITY
+
+QUESTION:
+
+Scenario:
+In the Library Management System, return appropriate HTTP status codes and response messages when users add, retrieve or delete books. Implement ResponseEntity in Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a Book class.
+4. Create a BookController class.
+5. Implement REST APIs using ResponseEntity.
+6. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    // Add Book
+    @PostMapping
+    public ResponseEntity<Book> addBook(@RequestBody Book book) {
+
+        books.add(book);
+
+        return new ResponseEntity<>(
+            book, HttpStatus.CREATED
+        );
+    }
+
+    // Get All Books
+    @GetMapping
+    public ResponseEntity<List<Book>> getBooks() {
+
+        return ResponseEntity.ok(books);
+    }
+
+    // Get Book By ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getBook(@PathVariable int id) {
+
+        for (Book book : books) {
+
+            if (book.getId() == id) {
+                return ResponseEntity.ok(book);
+            }
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
+    // Delete Book
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteBook(@PathVariable int id) {
+
+        boolean removed = books.removeIf(
+            book -> book.getId() == id
+        );
+
+        if (removed) {
+            return ResponseEntity.ok("Book deleted successfully");
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("Book not found");
+    }
+}
+
+
+3. Run the application
+
+mvn spring-boot:run
+
+
+4. Test the REST API
+
+Add Book:
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+Get All Books:
+
+GET http://localhost:8080/books
+
+Get Book By ID:
+
+GET http://localhost:8080/books/1
+
+Delete Book:
+
+DELETE http://localhost:8080/books/1
+
+
+EXPECTED OUTPUT:
+
+When a book is added:
+
+HTTP Status: 201 Created
+
+When books are retrieved:
+
+HTTP Status: 200 OK
+
+When a book is not found:
+
+HTTP Status: 404 Not Found
+
+
+RESULT:
+
+Successfully implemented REST APIs using ResponseEntity to return appropriate HTTP status codes and responses.
+
+IMPORTANT CONCEPTS:
+
+1. ResponseEntity represents the complete HTTP response.
+2. HttpStatus.CREATED returns status code 201.
+3. HttpStatus.OK returns status code 200.
+4. HttpStatus.NOT_FOUND returns status code 404.
+5. ResponseEntity.ok() returns a successful response.
+6. ResponseEntity.notFound() returns a not-found response.
