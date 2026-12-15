@@ -1,0 +1,182 @@
+
+EXERCISE 32: IMPLEMENTING SPRING BOOT REST API WITH SEARCH AND FILTER OPERATIONS
+
+QUESTION:
+
+Scenario:
+In the Library Management System, users should be able to search for books based on their title and author. Implement search and filter operations using Spring Boot REST API.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a Book class.
+4. Create a BookController class.
+5. Implement search by title and author.
+6. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    public BookController() {
+        books.add(new Book(1, "Java Programming", "James"));
+        books.add(new Book(2, "Spring Boot Basics", "Robert"));
+        books.add(new Book(3, "Python Programming", "James"));
+    }
+
+    // Get all books
+    @GetMapping
+    public List<Book> getAllBooks() {
+        return books;
+    }
+
+    // Search books by title
+    @GetMapping("/search")
+    public List<Book> searchByTitle(
+            @RequestParam String title) {
+
+        List<Book> result = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getTitle().toLowerCase()
+                    .contains(title.toLowerCase())) {
+                result.add(book);
+            }
+        }
+
+        return result;
+    }
+
+    // Filter books by author
+    @GetMapping("/author")
+    public List<Book> searchByAuthor(
+            @RequestParam String name) {
+
+        List<Book> result = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getAuthor().equalsIgnoreCase(name)) {
+                result.add(book);
+            }
+        }
+
+        return result;
+    }
+}
+
+
+3. Run the application
+
+mvn spring-boot:run
+
+
+4. Test the REST API
+
+Get All Books:
+
+GET http://localhost:8080/books
+
+Search by Title:
+
+GET http://localhost:8080/books/search?title=Java
+
+Filter by Author:
+
+GET http://localhost:8080/books/author?name=James
+
+
+EXPECTED OUTPUT:
+
+Search by Title:
+
+[
+    {
+        "id": 1,
+        "title": "Java Programming",
+        "author": "James"
+    }
+]
+
+Filter by Author:
+
+[
+    {
+        "id": 1,
+        "title": "Java Programming",
+        "author": "James"
+    },
+    {
+        "id": 3,
+        "title": "Python Programming",
+        "author": "James"
+    }
+]
+
+
+RESULT:
+
+Successfully implemented search and filter operations using Spring Boot REST API.
+
+IMPORTANT CONCEPTS:
+
+1. @RequestParam reads query parameters from the URL.
+2. contains() searches for matching text.
+3. equalsIgnoreCase() compares strings without considering case.
+4. ArrayList stores the book records.
+5. @GetMapping handles HTTP GET requests.
