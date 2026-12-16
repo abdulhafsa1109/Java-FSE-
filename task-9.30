@@ -1,0 +1,147 @@
+
+EXERCISE 33: IMPLEMENTING REST API WITH SPRING BOOT AND PAGINATION
+
+QUESTION:
+
+Scenario:
+In the Library Management System, there are many book records. Display books in smaller pages instead of retrieving all records at once. Implement pagination using Spring Boot and Spring Data JPA.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookRepository interface.
+5. Create a BookController class.
+6. Implement pagination.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public Page<Book> getBooks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        return repository.findAll(pageable);
+    }
+}
+
+
+4. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Test the REST API
+
+First Page:
+
+GET http://localhost:8080/books?page=0&size=5
+
+Second Page:
+
+GET http://localhost:8080/books?page=1&size=5
+
+Third Page:
+
+GET http://localhost:8080/books?page=2&size=5
+
+
+EXPECTED OUTPUT:
+
+The API returns a maximum of 5 books per page along with pagination details such as total pages and total elements.
+
+RESULT:
+
+Successfully implemented pagination using Spring Boot and Spring Data JPA.
+
+IMPORTANT CONCEPTS:
+
+1. Page represents a page of data.
+2. Pageable defines pagination information.
+3. PageRequest.of() creates a pagination request.
+4. findAll(pageable) retrieves records page by page.
+5. Page size determines the number of records displayed per page.
