@@ -1,0 +1,160 @@
+IMPLEMENTING REST API WITH SPRING BOOT AND SORTING
+
+QUESTION:
+
+Scenario:
+In the Library Management System, users should be able to view books in alphabetical order based on their titles. Implement sorting using Spring Boot and Spring Data JPA.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web, Spring Data JPA and H2 Database dependencies.
+3. Create a Book entity.
+4. Create a BookRepository interface.
+5. Create a BookController class.
+6. Implement sorting functionality.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookRepository.java
+
+package com.library;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Sort;
+import java.util.List;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    // Sort books in ascending order
+    @GetMapping("/ascending")
+    public List<Book> getBooksAscending() {
+
+        return repository.findAll(
+            Sort.by("title").ascending()
+        );
+    }
+
+    // Sort books in descending order
+    @GetMapping("/descending")
+    public List<Book> getBooksDescending() {
+
+        return repository.findAll(
+            Sort.by("title").descending()
+        );
+    }
+}
+
+
+4. Create application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+
+
+5. Run the application
+
+mvn spring-boot:run
+
+
+6. Test the REST API
+
+Ascending Order:
+
+GET http://localhost:8080/books/ascending
+
+Descending Order:
+
+GET http://localhost:8080/books/descending
+
+
+EXPECTED OUTPUT:
+
+Ascending Order:
+
+Advanced Java
+Java Programming
+Spring Boot Basics
+
+Descending Order:
+
+Spring Boot Basics
+Java Programming
+Advanced Java
+
+
+RESULT:
+
+Successfully implemented sorting functionality using Spring Boot and Spring Data JPA.
+
+IMPORTANT CONCEPTS:
+
+1. Sort is used to define sorting information.
+2. Sort.by("title") sorts records based on the title field.
+3. ascending() sorts records in ascending order.
+4. descending() sorts records in descending order.
+5. findAll(Sort) retrieves sorted records from the database.
