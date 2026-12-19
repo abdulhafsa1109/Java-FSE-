@@ -1,0 +1,145 @@
+
+EXERCISE 36: IMPLEMENTING REST API WITH SPRING BOOT AND CUSTOM VALIDATION
+
+QUESTION:
+
+Scenario:
+In the Library Management System, validate book details before saving them. The book title should not be empty, the author name should contain at least 3 characters, and the book ID should be positive. Implement validation using Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web and Validation dependencies.
+3. Create a Book class with validation annotations.
+4. Create a BookController class.
+5. Implement validation using @Valid.
+6. Run and test the application.
+
+ANSWER:
+
+1. Add dependencies in pom.xml
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+
+
+2. Create Book.java
+
+package com.library;
+
+import jakarta.validation.constraints.*;
+
+public class Book {
+
+    @NotNull(message = "Book ID is required")
+    @Positive(message = "Book ID must be positive")
+    private Integer id;
+
+    @NotBlank(message = "Book title cannot be empty")
+    private String title;
+
+    @NotBlank(message = "Author name cannot be empty")
+    @Size(min = 3, message = "Author name must contain at least 3 characters")
+    private String author;
+
+    public Book() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    @PostMapping
+    public String addBook(@Valid @RequestBody Book book) {
+
+        return "Book added successfully: " + book.getTitle();
+    }
+}
+
+
+4. Run the application
+
+mvn spring-boot:run
+
+
+5. Test the REST API
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+EXPECTED OUTPUT:
+
+Book added successfully: Java Programming
+
+Test Invalid Input:
+
+{
+    "id": -1,
+    "title": "",
+    "author": "AB"
+}
+
+EXPECTED OUTPUT:
+
+Validation errors are returned because:
+- Book ID must be positive.
+- Book title cannot be empty.
+- Author name must contain at least 3 characters.
+
+RESULT:
+
+Successfully implemented input validation using Spring Boot and Jakarta Bean Validation.
+
+IMPORTANT CONCEPTS:
+
+1. @NotNull checks whether a value is null.
+2. @NotBlank checks whether a string is empty or contains only spaces.
+3. @Positive checks whether a number is greater than zero.
+4. @Size checks the length of a string.
+5. @Valid activates validation on the request body.
