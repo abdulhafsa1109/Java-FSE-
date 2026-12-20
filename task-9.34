@@ -1,0 +1,134 @@
+
+EXERCISE 37: IMPLEMENTING REST API WITH SPRING BOOT AND CORS CONFIGURATION
+
+QUESTION:
+
+Scenario:
+In the Library Management System, a React frontend application running on a different port needs to access the Spring Boot backend. Configure Cross-Origin Resource Sharing (CORS) to allow frontend requests.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a BookController class.
+4. Configure CORS using @CrossOrigin.
+5. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+@CrossOrigin(origins = "http://localhost:3000")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    @PostMapping
+    public String addBook(@RequestBody Book book) {
+
+        books.add(book);
+
+        return "Book added successfully";
+    }
+
+    @GetMapping
+    public List<Book> getBooks() {
+
+        return books;
+    }
+}
+
+
+3. Run the application
+
+mvn spring-boot:run
+
+
+4. Test the REST API
+
+GET http://localhost:8080/books
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+
+5. Frontend Configuration
+
+If the React application runs on port 3000, it can access:
+
+http://localhost:8080/books
+
+The backend allows requests from:
+
+http://localhost:3000
+
+
+RESULT:
+
+Successfully implemented CORS configuration in Spring Boot to allow cross-origin requests from a React frontend application.
+
+IMPORTANT CONCEPTS:
+
+1. CORS stands for Cross-Origin Resource Sharing.
+2. @CrossOrigin enables cross-origin requests.
+3. origins specifies the allowed frontend URL.
+4. @RestController handles REST API requests.
+5. CORS allows frontend and backend applications running on different origins to communicate.
