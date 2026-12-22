@@ -1,0 +1,188 @@
+
+EXERCISE 38: IMPLEMENTING REST API WITH SPRING BOOT AND ENUM
+
+QUESTION:
+
+Scenario:
+In the Library Management System, each book should have a category such as FICTION, SCIENCE, TECHNOLOGY or HISTORY. Implement an Enum to represent book categories and create REST APIs to add and retrieve books.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a BookCategory enum.
+4. Create a Book class.
+5. Create a BookController class.
+6. Implement APIs to add and retrieve books.
+7. Run and test the application.
+
+ANSWER:
+
+1. Create BookCategory.java
+
+package com.library;
+
+public enum BookCategory {
+    FICTION,
+    SCIENCE,
+    TECHNOLOGY,
+    HISTORY
+}
+
+
+2. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+    private BookCategory category;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author,
+                BookCategory category) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.category = category;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public BookCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(BookCategory category) {
+        this.category = category;
+    }
+}
+
+
+3. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    // Add a book
+    @PostMapping
+    public String addBook(@RequestBody Book book) {
+
+        books.add(book);
+
+        return "Book added successfully";
+    }
+
+    // Get all books
+    @GetMapping
+    public List<Book> getBooks() {
+
+        return books;
+    }
+
+    // Get books by category
+    @GetMapping("/category/{category}")
+    public List<Book> getBooksByCategory(
+            @PathVariable BookCategory category) {
+
+        List<Book> result = new ArrayList<>();
+
+        for (Book book : books) {
+
+            if (book.getCategory() == category) {
+                result.add(book);
+            }
+        }
+
+        return result;
+    }
+}
+
+
+4. Run the application
+
+mvn spring-boot:run
+
+
+5. Test the REST API
+
+Add Book:
+
+POST http://localhost:8080/books
+
+Request Body:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James",
+    "category": "TECHNOLOGY"
+}
+
+Get All Books:
+
+GET http://localhost:8080/books
+
+Get Books by Category:
+
+GET http://localhost:8080/books/category/TECHNOLOGY
+
+
+EXPECTED OUTPUT:
+
+[
+    {
+        "id": 1,
+        "title": "Java Programming",
+        "author": "James",
+        "category": "TECHNOLOGY"
+    }
+]
+
+
+RESULT:
+
+Successfully implemented Enum-based book categorization using Spring Boot REST API.
+
+IMPORTANT CONCEPTS:
+
+1. enum defines a fixed set of constants.
+2. BookCategory represents available book categories.
+3. @RequestBody converts JSON data into a Java object.
+4. @PathVariable reads category values from the URL.
+5. Enum values are compared using ==.
+6. Spring Boot automatically converts matching URL strings into enum values.
