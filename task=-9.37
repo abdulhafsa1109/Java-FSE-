@@ -1,0 +1,174 @@
+
+EXERCISE 40: IMPLEMENTING SPRING BOOT REST API WITH @REQUESTPARAM AND @PATHVARIABLE
+
+QUESTION:
+
+Scenario:
+In the Library Management System, users should retrieve book details using a book ID from the URL and search books using a query parameter. Implement @PathVariable and @RequestParam using Spring Boot.
+
+Steps:
+1. Create a Spring Boot project.
+2. Add Spring Web dependency.
+3. Create a Book class.
+4. Create a BookController class.
+5. Implement APIs using @PathVariable and @RequestParam.
+6. Run and test the application.
+
+ANSWER:
+
+1. Create Book.java
+
+package com.library;
+
+public class Book {
+
+    private int id;
+    private String title;
+    private String author;
+
+    public Book() {
+    }
+
+    public Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+}
+
+
+2. Create BookController.java
+
+package com.library;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private List<Book> books = new ArrayList<>();
+
+    public BookController() {
+        books.add(new Book(1, "Java Programming", "James"));
+        books.add(new Book(2, "Spring Boot", "Robert"));
+        books.add(new Book(3, "Python Programming", "James"));
+    }
+
+    // Get book using PathVariable
+    @GetMapping("/{id}")
+    public Book getBook(@PathVariable("id") int id) {
+
+        for (Book book : books) {
+            if (book.getId() == id) {
+                return book;
+            }
+        }
+
+        return null;
+    }
+
+    // Search books using RequestParam
+    @GetMapping("/search")
+    public List<Book> searchBooks(
+            @RequestParam("title") String title) {
+
+        List<Book> result = new ArrayList<>();
+
+        for (Book book : books) {
+            if (book.getTitle().toLowerCase()
+                    .contains(title.toLowerCase())) {
+
+                result.add(book);
+            }
+        }
+
+        return result;
+    }
+}
+
+
+3. Run the application
+
+mvn spring-boot:run
+
+
+4. Test the REST API
+
+Using PathVariable:
+
+GET http://localhost:8080/books/1
+
+EXPECTED OUTPUT:
+
+{
+    "id": 1,
+    "title": "Java Programming",
+    "author": "James"
+}
+
+
+Using RequestParam:
+
+GET http://localhost:8080/books/search?title=Programming
+
+EXPECTED OUTPUT:
+
+[
+    {
+        "id": 1,
+        "title": "Java Programming",
+        "author": "James"
+    },
+    {
+        "id": 3,
+        "title": "Python Programming",
+        "author": "James"
+    }
+]
+
+
+RESULT:
+
+Successfully implemented REST APIs using @PathVariable and @RequestParam in Spring Boot.
+
+IMPORTANT CONCEPTS:
+
+1. @PathVariable reads values directly from the URL path.
+2. @RequestParam reads query parameters from the URL.
+3. contains() checks whether a string contains another string.
+4. ArrayList stores book records in memory.
+5. @GetMapping handles HTTP GET requests.
+
+Difference:
+
+@PathVariable
+Example: /books/1
+
+@RequestParam
+Example: /books/search?title=Java
