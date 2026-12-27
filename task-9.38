@@ -1,0 +1,121 @@
+EXERCISE 42: IMPLEMENTING SPRING BOOT PROFILES
+
+Question:
+Develop a Spring Boot application that uses different
+configuration profiles for development and production
+environments.
+
+--------------------------------------------------
+Step 1: Create application.properties
+--------------------------------------------------
+
+spring.profiles.active=dev
+
+--------------------------------------------------
+Step 2: Create application-dev.properties
+--------------------------------------------------
+
+server.port=8080
+app.message=Development Environment
+
+--------------------------------------------------
+Step 3: Create application-prod.properties
+--------------------------------------------------
+
+server.port=9090
+app.message=Production Environment
+
+--------------------------------------------------
+Step 4: Create Main Class
+--------------------------------------------------
+
+LibraryApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class LibraryApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryApplication.class, args);
+    }
+}
+
+--------------------------------------------------
+Step 5: Create Controller
+--------------------------------------------------
+
+ProfileController.java
+
+package com.library.controller;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
+
+@RestController
+public class ProfileController {
+
+    @Value("${app.message}")
+    private String message;
+
+    @GetMapping("/profile")
+    public String getProfile() {
+        return message;
+    }
+}
+
+--------------------------------------------------
+Step 6: Run Development Profile
+--------------------------------------------------
+
+mvn spring-boot:run
+
+Open in browser:
+
+http://localhost:8080/profile
+
+Output:
+
+Development Environment
+
+--------------------------------------------------
+Step 7: Run Production Profile
+--------------------------------------------------
+
+mvn spring-boot:run -Dspring-boot.run.profiles=prod
+
+Open in browser:
+
+http://localhost:9090/profile
+
+Output:
+
+Production Environment
+
+--------------------------------------------------
+Important Concepts
+--------------------------------------------------
+
+Spring Profiles:
+Used to maintain different configurations for different
+environments.
+
+@Value:
+Used to inject values from properties files.
+
+application-dev.properties:
+Contains development environment configuration.
+
+application-prod.properties:
+Contains production environment configuration.
+
+--------------------------------------------------
+Result:
+--------------------------------------------------
+
+Successfully implemented Spring Boot profiles for
+development and production environments.
