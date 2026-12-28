@@ -1,0 +1,241 @@
+EXERCISE 43: IMPLEMENTING ONE-TO-MANY MAPPING
+             USING SPRING DATA JPA
+
+Question:
+Develop a Spring Boot application for Library Management
+to implement a one-to-many relationship between an
+Author and multiple Books using Spring Data JPA.
+
+--------------------------------------------------
+Step 1: Create Author Entity
+--------------------------------------------------
+
+Author.java
+
+package com.library.entity;
+
+import jakarta.persistence.*;
+import java.util.List;
+import java.util.ArrayList;
+
+@Entity
+public class Author {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "author_id")
+    private List<Book> books = new ArrayList<>();
+
+    public Author() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<Book> getBooks() {
+        return books;
+    }
+
+    public void setBooks(List<Book> books) {
+        this.books = books;
+    }
+}
+
+--------------------------------------------------
+Step 2: Create Book Entity
+--------------------------------------------------
+
+Book.java
+
+package com.library.entity;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    public Book() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+}
+
+--------------------------------------------------
+Step 3: Create Author Repository
+--------------------------------------------------
+
+AuthorRepository.java
+
+package com.library.repository;
+
+import com.library.entity.Author;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AuthorRepository
+        extends JpaRepository<Author, Long> {
+}
+
+--------------------------------------------------
+Step 4: Create Author Controller
+--------------------------------------------------
+
+AuthorController.java
+
+package com.library.controller;
+
+import com.library.entity.Author;
+import com.library.repository.AuthorRepository;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/authors")
+public class AuthorController {
+
+    private final AuthorRepository repository;
+
+    public AuthorController(AuthorRepository repository) {
+        this.repository = repository;
+    }
+
+    @PostMapping
+    public Author addAuthor(@RequestBody Author author) {
+        return repository.save(author);
+    }
+
+    @GetMapping
+    public List<Author> getAllAuthors() {
+        return repository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public Author getAuthor(@PathVariable Long id) {
+        return repository.findById(id).orElse(null);
+    }
+}
+
+--------------------------------------------------
+Step 5: Configure Database
+--------------------------------------------------
+
+application.properties
+
+spring.datasource.url=jdbc:h2:mem:librarydb
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.h2.console.enabled=true
+
+--------------------------------------------------
+Step 6: Required Dependencies
+--------------------------------------------------
+
+1. Spring Web
+2. Spring Data JPA
+3. H2 Database
+
+--------------------------------------------------
+Step 7: Run the Application
+--------------------------------------------------
+
+mvn spring-boot:run
+
+--------------------------------------------------
+Step 8: Test Using Postman
+--------------------------------------------------
+
+POST Request:
+
+http://localhost:8080/authors
+
+JSON Body:
+
+{
+    "name": "James",
+    "books": [
+        {
+            "title": "Core Java"
+        },
+        {
+            "title": "Advanced Java"
+        }
+    ]
+}
+
+GET Request:
+
+http://localhost:8080/authors
+
+Expected Output:
+
+[
+    {
+        "id": 1,
+        "name": "James",
+        "books": [
+            {
+                "id": 1,
+                "title": "Core Java"
+            },
+            {
+                "id": 2,
+                "title": "Advanced Java"
+            }
+        ]
+    }
+]
+
+--------------------------------------------------
+Important Concepts
+--------------------------------------------------
+
+@OneToMany:
+Defines a relationship where one author can have
+multiple books.
+
+CascadeType.ALL:
+Allows database operations on an author to cascade
+to its associated books.
+
+@JoinColumn:
+Creates the foreign key author_id in the Book table.
+
+JpaRepository:
+Provides built-in database operations such as
+save(), findAll() and findById().
+
+--------------------------------------------------
+Result:
+--------------------------------------------------
+
+Successfully implemented a one-to-many relationship
+between Author and Book entities using Spring Data JPA.
