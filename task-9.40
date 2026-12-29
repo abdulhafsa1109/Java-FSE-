@@ -1,0 +1,168 @@
+EXERCISE 44: IMPLEMENTING AOP USING @AROUND ADVICE
+             IN SPRING BOOT
+
+Question:
+Develop a Spring Boot Library Management application using
+Aspect-Oriented Programming (AOP) to measure the execution
+time of a service method using @Around advice.
+
+--------------------------------------------------
+Step 1: Required Dependencies
+--------------------------------------------------
+
+1. Spring Web
+2. Spring AOP
+
+--------------------------------------------------
+Step 2: Create Main Class
+--------------------------------------------------
+
+LibraryApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class LibraryApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryApplication.class, args);
+    }
+}
+
+--------------------------------------------------
+Step 3: Create Book Service
+--------------------------------------------------
+
+BookService.java
+
+package com.library.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookService {
+
+    public String getBook() {
+        return "Core Java";
+    }
+}
+
+--------------------------------------------------
+Step 4: Create Logging Aspect
+--------------------------------------------------
+
+LoggingAspect.java
+
+package com.library.aspect;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.springframework.stereotype.Component;
+
+@Aspect
+@Component
+public class LoggingAspect {
+
+    @Around("execution(* com.library.service.*.*(..))")
+    public Object logExecutionTime(
+            ProceedingJoinPoint joinPoint) throws Throwable {
+
+        long start = System.currentTimeMillis();
+
+        try {
+            return joinPoint.proceed();
+        } finally {
+            long end = System.currentTimeMillis();
+
+            System.out.println(
+                "Method: " +
+                joinPoint.getSignature().getName());
+
+            System.out.println(
+                "Execution Time: " +
+                (end - start) + " ms");
+        }
+    }
+}
+
+--------------------------------------------------
+Step 5: Create Controller
+--------------------------------------------------
+
+BookController.java
+
+package com.library.controller;
+
+import com.library.service.BookService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public String getBook() {
+        return service.getBook();
+    }
+}
+
+--------------------------------------------------
+Step 6: Run the Application
+--------------------------------------------------
+
+mvn spring-boot:run
+
+--------------------------------------------------
+Step 7: Test in Browser
+--------------------------------------------------
+
+http://localhost:8080/books
+
+Browser Output:
+
+Core Java
+
+Console Output:
+
+Method: getBook
+Execution Time: 0 ms
+
+Note: Execution time may vary.
+
+--------------------------------------------------
+Important Concepts
+--------------------------------------------------
+
+@Aspect:
+Declares a class as an AOP aspect.
+
+@Around:
+Executes advice before and after the target method.
+
+ProceedingJoinPoint:
+Represents the intercepted method.
+
+proceed():
+Executes the original method.
+
+Pointcut:
+Defines which methods should be intercepted.
+
+--------------------------------------------------
+Result:
+--------------------------------------------------
+
+Successfully implemented Spring AOP using @Around
+advice to measure the execution time of service methods
+in a Spring Boot application.
