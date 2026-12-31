@@ -1,0 +1,199 @@
+EXERCISE 46: IMPLEMENTING SPRING BOOT @QUALIFIER
+
+Question:
+Develop a Spring Boot Library Management application
+using @Qualifier to select between two different book
+notification services.
+
+--------------------------------------------------
+Step 1: Required Dependency
+--------------------------------------------------
+
+Spring Web
+
+--------------------------------------------------
+Step 2: Create Main Class
+--------------------------------------------------
+
+LibraryApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class LibraryApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryApplication.class, args);
+    }
+}
+
+--------------------------------------------------
+Step 3: Create Notification Interface
+--------------------------------------------------
+
+NotificationService.java
+
+package com.library.service;
+
+public interface NotificationService {
+
+    String sendNotification();
+}
+
+--------------------------------------------------
+Step 4: Create Email Notification Service
+--------------------------------------------------
+
+EmailNotificationService.java
+
+package com.library.service;
+
+import org.springframework.stereotype.Service;
+
+@Service("emailService")
+public class EmailNotificationService
+        implements NotificationService {
+
+    public String sendNotification() {
+        return "Book notification sent through Email";
+    }
+}
+
+--------------------------------------------------
+Step 5: Create SMS Notification Service
+--------------------------------------------------
+
+SmsNotificationService.java
+
+package com.library.service;
+
+import org.springframework.stereotype.Service;
+
+@Service("smsService")
+public class SmsNotificationService
+        implements NotificationService {
+
+    public String sendNotification() {
+        return "Book notification sent through SMS";
+    }
+}
+
+--------------------------------------------------
+Step 6: Create Book Service
+--------------------------------------------------
+
+BookService.java
+
+package com.library.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Qualifier;
+
+@Service
+public class BookService {
+
+    private final NotificationService notification;
+
+    public BookService(
+        @Qualifier("emailService")
+        NotificationService notification) {
+
+        this.notification = notification;
+    }
+
+    public String notifyUser() {
+        return notification.sendNotification();
+    }
+}
+
+--------------------------------------------------
+Step 7: Create Controller
+--------------------------------------------------
+
+BookController.java
+
+package com.library.controller;
+
+import com.library.service.BookService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/notify")
+    public String notifyUser() {
+        return service.notifyUser();
+    }
+}
+
+--------------------------------------------------
+Step 8: Run the Application
+--------------------------------------------------
+
+mvn spring-boot:run
+
+--------------------------------------------------
+Step 9: Test in Browser
+--------------------------------------------------
+
+http://localhost:8080/books/notify
+
+Output:
+
+Book notification sent through Email
+
+--------------------------------------------------
+Step 10: Change Notification Service
+--------------------------------------------------
+
+Replace:
+
+@Qualifier("emailService")
+
+With:
+
+@Qualifier("smsService")
+
+Restart the application.
+
+Output:
+
+Book notification sent through SMS
+
+--------------------------------------------------
+Important Concepts
+--------------------------------------------------
+
+@Qualifier:
+Specifies which bean should be injected when
+multiple beans implement the same interface.
+
+@Service:
+Registers a class as a Spring-managed bean.
+
+Constructor Injection:
+Provides required dependencies through the
+constructor.
+
+Without @Qualifier:
+Spring may throw NoUniqueBeanDefinitionException
+because two NotificationService beans are available.
+
+--------------------------------------------------
+Result:
+--------------------------------------------------
+
+Successfully implemented @Qualifier to select
+between Email and SMS notification services using
+Spring Dependency Injection.
