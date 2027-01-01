@@ -1,0 +1,170 @@
+EXERCISE 47: IMPLEMENTING CUSTOM VALIDATION
+             IN SPRING BOOT
+
+Question:
+Develop a Spring Boot application for Library Management
+that validates book details before saving them using
+Jakarta Bean Validation.
+
+--------------------------------------------------
+Step 1: Required Dependencies
+--------------------------------------------------
+
+1. Spring Web
+2. Spring Validation
+
+--------------------------------------------------
+Step 2: Create Main Class
+--------------------------------------------------
+
+LibraryApplication.java
+
+package com.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class LibraryApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            LibraryApplication.class, args);
+    }
+}
+
+--------------------------------------------------
+Step 3: Create Book Model
+--------------------------------------------------
+
+Book.java
+
+package com.library.model;
+
+import jakarta.validation.constraints.*;
+
+public class Book {
+
+    @NotBlank(message = "Title cannot be empty")
+    private String title;
+
+    @NotBlank(message = "Author cannot be empty")
+    private String author;
+
+    @Positive(message = "Price must be greater than zero")
+    private double price;
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+}
+
+--------------------------------------------------
+Step 4: Create Book Controller
+--------------------------------------------------
+
+BookController.java
+
+package com.library.controller;
+
+import com.library.model.Book;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+
+    @PostMapping
+    public String addBook(@Valid @RequestBody Book book) {
+
+        return "Book added successfully: " + book.getTitle();
+    }
+}
+
+--------------------------------------------------
+Step 5: Run the Application
+--------------------------------------------------
+
+mvn spring-boot:run
+
+--------------------------------------------------
+Step 6: Test Using Postman
+--------------------------------------------------
+
+POST Request:
+
+http://localhost:8080/books
+
+Valid JSON Body:
+
+{
+    "title": "Core Java",
+    "author": "James",
+    "price": 450
+}
+
+Output:
+
+Book added successfully: Core Java
+
+Invalid JSON Body:
+
+{
+    "title": "",
+    "author": "James",
+    "price": -100
+}
+
+Output:
+
+HTTP 400 Bad Request
+
+Validation errors are returned because the title
+is empty and the price is negative.
+
+--------------------------------------------------
+Important Concepts
+--------------------------------------------------
+
+@NotBlank:
+Ensures that a string is not empty or blank.
+
+@Positive:
+Ensures that a number is greater than zero.
+
+@Valid:
+Triggers validation of the request body.
+
+@RequestBody:
+Converts JSON request data into a Java object.
+
+Spring Validation:
+Checks input data before processing the request.
+
+--------------------------------------------------
+Result:
+--------------------------------------------------
+
+Successfully implemented input validation in a
+Spring Boot application using Jakarta Bean Validation.
